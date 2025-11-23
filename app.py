@@ -28,22 +28,25 @@ def server(input, output, session):
 
     data = reactive.Value([])
 
-    # --------------------------------
+    # -------------------------------
     # Enregistrer les données
-    # --------------------------------
-    @reactive.event(input.save)
+    # -------------------------------
+    @reactive.Effect
     def save_data():
-        new_data = data.get() + [{
-            "nom": input.nom(),
-            "age": input.age(),
-            "note": input.note(),
-            "matiere": input.matiere()
-        }]
-        data.set(new_data)
+        _ = input.save()
 
-    # --------------------------------
+        if input.save() > 0:
+            new_data = data.get() + [{
+                "nom": input.nom(),
+                "age": input.age(),
+                "note": input.note(),
+                "matiere": input.matiere()
+            }]
+            data.set(new_data)
+
+    # -------------------------------
     # Tableau des données
-    # --------------------------------
+    # -------------------------------
     @output
     @render.table
     def table():
@@ -52,9 +55,9 @@ def server(input, output, session):
             return pd.DataFrame(columns=["nom", "age", "note", "matiere"])
         return pd.DataFrame(current_data)
 
-    # --------------------------------
+    # -------------------------------
     # Statistiques descriptives
-    # --------------------------------
+    # -------------------------------
     @output
     @render.text
     def stats():
@@ -64,9 +67,9 @@ def server(input, output, session):
         df = pd.DataFrame(current_data)
         return f"Moyenne des notes : {df['note'].mean():.2f}"
 
-    # --------------------------------
+    # -------------------------------
     # Graphique des notes
-    # --------------------------------
+    # -------------------------------
     @output
     @render.plot
     def plot():
