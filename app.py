@@ -25,27 +25,27 @@ app_ui = ui.page_fluid(
 )
 
 def server(input, output, session):
-
-    data = reactive.Value([])
+    # Stockage des données sous forme de DataFrame (plus stable)
+    data = reactive.Value(pd.DataFrame(columns=["nom", "age", "note", "matiere"]))
 
     # -------------------------------
-    # Enregistrer les données
+    # Enregistrer les données (avec @reactive.event pour déclencher uniquement sur clic)
     # -------------------------------
     @reactive.Effect
+    @reactive.event(input.save)  # S'exécute uniquement à chaque clic sur "Enregistrer"
     def save_data():
-        clicks = input.save()  # lecture unique du nombre de clics
-
-        if clicks > 0:
-            # Création d'une nouvelle entrée sécurisée
-            new_entry = {
-                "nom": input.nom() or "",
-                "age": input.age() if input.age() is not None else 0,
-                "note": input.note() if input.note() is not None else 0,
-                "matiere": input.matiere() or ""
-            }
-
-            # Ajout de la nouvelle entrée aux données existantes
-            data.set(data.get() + [new_entry])
+        # Création d'une nouvelle entrée
+        new_entry = {
+            "nom": input.nom() or "",
+            "age": input.age() if input.age() is not None else 0,
+            "note": input.note() if input.note() is not None else 0,
+            "matiere": input.matiere() or ""
+        }
+        
+        # Ajout au DataFrame existant
+        current_df = data.get()
+        new_df = pd.concat([current_df, pd.DataFrame([new_entry])], ignore_index=True)
+        data.set(new_df)
 
     # -------------------------------
     # Tableau des données
@@ -53,10 +53,7 @@ def server(input, output, session):
     @output
     @render.table
     def table():
-        current_data = data()
-        if len(current_data) == 0:
-            return pd.DataFrame(columns=["nom", "age", "note", "matiere"])
-        return pd.DataFrame(current_data)
+        return data()  # Retourne directement le DataFrame
 
     # -------------------------------
     # Statistiques descriptives
@@ -64,10 +61,9 @@ def server(input, output, session):
     @output
     @render.text
     def stats():
-        current_data = data()
-        if len(current_data) == 0:
+        df = data()
+        if df.empty:
             return "Aucune donnée enregistrée."
-        df = pd.DataFrame(current_data)
         return f"Moyenne des notes : {df['note'].mean():.2f}"
 
     # -------------------------------
@@ -76,11 +72,13 @@ def server(input, output, session):
     @output
     @render.plot
     def plot():
-        current_data = data()
-        if len(current_data) == 0:
-            return None
-        df = pd.DataFrame(current_data)
-        fig = px.histogram(df, x="note", title="Distribution des notes")
+        df = data()
+        # Toujours retourner un objet plotly valide pour éviter les loaders bloqués
+        if df.empty:
+            # Histogramme vide si aucune donnée
+            fig = px.histogram(pd.DataFrame({'note': []}), x="note", title="Distribution des notes")
+        else:
+            fig = px.histogram(df, x="note", title="Distribution des notes")
         return fig
 
 app = App(app_ui, server)
