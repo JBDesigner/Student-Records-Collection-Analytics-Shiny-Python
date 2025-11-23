@@ -20,19 +20,18 @@ app_ui = ui.page_fluid(
         ui.output_text("stats"),
 
         ui.h3("Distribution des notes"),
-        ui.output_plot("plot")
+        ui.output_ui("plot") 
     )
 )
 
 def server(input, output, session):
-    # Stockage des données sous forme de DataFrame (plus stable)
     data = reactive.Value(pd.DataFrame(columns=["nom", "age", "note", "matiere"]))
 
     # -------------------------------
-    # Enregistrer les données (avec @reactive.event pour déclencher uniquement sur clic)
+    # Enregistrer les données 
     # -------------------------------
     @reactive.Effect
-    @reactive.event(input.save)  # S'exécute uniquement à chaque clic sur "Enregistrer"
+    @reactive.event(input.save) 
     def save_data():
         # Création d'une nouvelle entrée
         new_entry = {
@@ -53,7 +52,7 @@ def server(input, output, session):
     @output
     @render.table
     def table():
-        return data()  # Retourne directement le DataFrame
+        return data() 
 
     # -------------------------------
     # Statistiques descriptives
@@ -70,15 +69,14 @@ def server(input, output, session):
     # Graphique des notes
     # -------------------------------
     @output
-    @render.plot
+    @render.ui 
     def plot():
         df = data()
-        # Toujours retourner un objet plotly valide pour éviter les loaders bloqués
         if df.empty:
             # Histogramme vide si aucune donnée
             fig = px.histogram(pd.DataFrame({'note': []}), x="note", title="Distribution des notes")
         else:
             fig = px.histogram(df, x="note", title="Distribution des notes")
-        return fig
+        return ui.HTML(fig.to_html()) 
 
 app = App(app_ui, server)
