@@ -33,16 +33,19 @@ def server(input, output, session):
     # -------------------------------
     @reactive.Effect
     def save_data():
-        _ = input.save()
+        clicks = input.save()  # lecture unique du nombre de clics
 
-        if input.save() > 0:
-            new_data = data.get() + [{
-                "nom": input.nom(),
-                "age": input.age(),
-                "note": input.note(),
-                "matiere": input.matiere()
-            }]
-            data.set(new_data)
+        if clicks > 0:
+            # Création d'une nouvelle entrée sécurisée
+            new_entry = {
+                "nom": input.nom() or "",
+                "age": input.age() if input.age() is not None else 0,
+                "note": input.note() if input.note() is not None else 0,
+                "matiere": input.matiere() or ""
+            }
+
+            # Ajout de la nouvelle entrée aux données existantes
+            data.set(data.get() + [new_entry])
 
     # -------------------------------
     # Tableau des données
