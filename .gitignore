@@ -1,0 +1,31 @@
+# Fichiers Python compilés
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environnements virtuels
+venv/
+env/
+.venv/
+
+# Fichiers de logs
+*.log
+
+# Fichiers de configuration locale
+*.env
+*.env.*
+
+# Fichiers générés par l'IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Fichiers temporaires
+*.tmp
+*.swp
+.DS_Store
+
+# Fichiers spécifiques à Shiny (cache éventuel)
+*.sqlite
+*.db
